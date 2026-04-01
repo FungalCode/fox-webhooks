@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Fox Webhooks
  * Description: Sendet Veranstaltungsanmeldungen, Formularübermittlungen und WooCommerce-Bestellungen an einen Webhook.
- * Version:     2.0
+ * Version:     2.1
  * Author:      Fox Concepts und Samuel Lackner
  */
 
@@ -431,23 +431,6 @@ final class Integrations
             Sender::dispatch('tec_rsvp', compact('order_id', 'event_id', 'tickets'));
         }, 10, 3);
 
-        //! Disabled since not working, replaced by action below
-        // Registrations for TEC / Roundup WP
-        /*add_action('save_post', function ($post_id, $post, $update) {
-            if ($update || !is_object($post)) {
-                return;
-            }
-            $types = ['rtec_registration', 'tec_registration', 'event_registration'];
-            if (in_array($post->post_type, $types, true)) {
-                Sender::dispatch('rtec_registration', [
-                    'registration_id' => $post_id,
-                    'post_type'       => $post->post_type,
-                    'title'           => $post->post_title,
-                    'meta'            => get_post_meta($post_id),
-                ]);
-            }
-        }, 10, 3);*/
-
         add_action('rtec_after_form_submission_success', function ($registration_group) {
             if (!is_object($registration_group)) return;
 
@@ -564,6 +547,16 @@ final class Integrations
                 ],
             ]);
         });
+
+        //Avada Fusion Forms
+        add_action( 'fusion_form_submission_data', function( $form_data, $form_post_id ) {
+            //Logger::write("Avada Hook Fired, id: " . $form_post_id . " | Data: " . print_r($form_data, true));
+            
+            Sender::dispatch('avada_fusion_forms', [
+                'form_id'    => $form_post_id,
+                'data'       => $form_data,
+            ]);
+        }, 10, 2);
     }
 }
 
